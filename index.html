@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6ece0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="拾光里"><meta name="app-version" content="3"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json"><title>拾光里 · 我的一生</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6ece0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="拾光里 · 把一生的故事，慢慢说成一本回忆录"><meta name="apple-mobile-web-app-title" content="拾光里"><meta name="app-version" content="4"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json"><title>拾光里 · 我的一生</title>
 <style>
 :root{--paper:#fbf5ea;--bg:#f3e9db;--ink:#3b2a20;--soft:#856a56;--line:#e4d3bd;--clay:#a34a27;--clay2:#8c3c1e;--gold:#c98b3c;--sage:#7e8d6e}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}html{background:#f3e6d4}body{margin:0 auto;max-width:520px;background:#f6ece0 url(sun-tall.jpg) top center/cover no-repeat;color:var(--ink);font:18px/1.75 -apple-system,"PingFang SC",system-ui,sans-serif;min-height:100vh;box-shadow:0 0 40px rgba(150,100,50,.12)}
@@ -41,4 +41,17 @@ html.big body{font-size:23px}html.big .note,html.big small,html.big .caption{fon
 .hero img{filter:saturate(1.04)}
 @media(max-width:360px){.brand{font-size:22px}.two{gap:7px}.two>button{font-size:.9em;padding:6px}.hero .hint{top:12%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+html,body{overscroll-behavior:none}
+body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+input,textarea{user-select:text;-webkit-user-select:text}
+.offline{display:none;position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;margin:0;font-size:.82em;padding:7px 16px;background:rgba(59,42,32,.86);color:#fff6e8;border:none;border-radius:22px;box-shadow:0 6px 18px rgba(60,35,15,.25);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s}
+.offline.show{display:block;opacity:1}
+dialog.tip{width:min(88vw,420px);border:none;border-radius:22px;padding:22px 20px 16px;background:#fbf5ea;color:var(--ink);box-shadow:0 18px 50px rgba(70,40,15,.35);font-family:inherit;font-size:18px;line-height:1.7}
+dialog.tip::backdrop{background:rgba(50,32,18,.45)}
+dialog.tip h2{font-family:"Songti SC",serif;font-size:1.25em;margin:0 0 6px}
+dialog.tip ol{padding-left:1.35em;margin:10px 0 14px}
+dialog.tip li{margin:6px 0}
+dialog.tip .big{margin-top:6px}
+dialog.tip .ghost{color:var(--soft)}
 </style></head><body><main id="app"></main><nav id="bar"></nav><script src="app.js"></script></body></html>
