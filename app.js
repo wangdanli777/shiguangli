@@ -1,6 +1,17 @@
 const $=id=>document.getElementById(id),esc=t=>String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-let S={list:[],draft:null},q=0,big=false,locked=false,autosave,streamRec,rec=null,db,off='正在准备离线使用…';
-function setOff(t){off=t;let e=document.querySelector('.offline');if(e)e.textContent=t}
+let S={list:[],draft:null},q=0,big=false,locked=false,autosave,streamRec,rec=null,db,off='';
+function setOff(t){off=t;let e=document.querySelector('.offline');if(!e)return;if(!t){e.classList.remove('show');return}e.textContent=t;e.classList.add('show');clearTimeout(setOff.t);setOff.t=setTimeout(()=>e.classList.remove('show'),3600)}
+const isApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let promptEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEv=e});
+function installTip(){
+ if(isApp)return;
+ let ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+ let d=document.createElement('dialog');d.className='tip';
+ d.innerHTML=`<h2>把拾光里放到手机桌面</h2><p class=note>放好以后，点桌面图标就能打开，像 App 一样，不用再找网址。</p><ol>${ios?'<li>点屏幕底部中间的「分享」按钮（方框加向上箭头）</li><li>往下滑，找到并点「添加到主屏幕」</li><li>右上角点「添加」</li>':'<li>点浏览器右上角的菜单（三个点）</li><li>点「添加到主屏幕」或「安装应用」</li><li>点「添加」</li>'}</ol><button class=big id=tok>知道了</button>${promptEv?'<button class=big id=tin>一键装到桌面</button>':''}<button class="wide ghost" id=tno>以后再说</button>`;
+ document.body.append(d);d.onclose=()=>d.remove();d.showModal();
+ let done=v=>{try{localStorage.setItem('sg.tip','1')}catch{}d.close()};
+ d.querySelector('#tok').onclick=()=>done();d.querySelector('#tno').onclick=()=>done();
+ let ti=d.querySelector('#tin');if(ti)ti.onclick=async()=>{try{await promptEv.prompt();promptEv=null}catch{}done()};
+}
 const STYLES=[['我的原话','不用改写，只把句子排整齐。保留口头语和方言。'],['乡土长卷','浓厚的乡土气息，鲜活的人物语言，像一幕乡村年代故事。'],['田野散文','自然、细腻、松弛，从一件小事慢慢说起，带着生活的气息。'],['温情家书','像坐在孩子身边慢慢说，真诚、亲切。'],['岁月纪实','时间线清楚，朴素克制，把重要的人和事讲明白。']];
 const ERRAS=['四十年代','五十年代','六十年代','七十年代','八十年代','九十年代','二〇〇〇年后','说不清'];
 const MOODS=['心里暖暖的','有点想念','笑着说的','说着说着就哭了','说不清'];
@@ -22,7 +33,7 @@ async function init(){
 async function persist(){clearTimeout(autosave);try{await io(s=>s.put(S.draft,'draft3'))}catch{if(!persist.warned){persist.warned=1;alert('草稿没能保存，请先复制文字，再检查手机空间。')}}}
 function later(){clearTimeout(autosave);autosave=setTimeout(persist,300)}
 async function saveList(){locked=true;try{await io(s=>s.put(S.list,'list'));await io(s=>s.delete('draft3'));S.draft=newDraft();return true}catch{alert('保存失败，请勿关闭页面，先检查手机空间。');return false}finally{locked=false}}
-async function install(){try{if(!isSecureContext||!navigator.serviceWorker)throw Error();if(!navigator.serviceWorker.controller)await navigator.serviceWorker.register('./sw.js').catch(e=>{throw e});let r=await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(x=>navigator.serviceWorker.addEventListener('controllerchange',x,{once:true}));let c=await caches.open('sg:'+r.scope+':10');for(let f of ['','index.html','app.js','hero.jpg','letter.jpg','talk.jpg','book.jpg','album.jpg','sun-tall.jpg','sun-wide.jpg','bg-talk.jpg','bg-book.jpg','bg-album.jpg','bg-letter.jpg','icon.png','manifest.json'])if(!await c.match(r.scope+f))throw Error();setOff('可离线使用')}catch(e){setOff('联网后才能离线使用')}}
+async function install(){try{if(!isSecureContext||!navigator.serviceWorker)throw Error();if(!navigator.serviceWorker.controller)await navigator.serviceWorker.register('./sw.js').catch(e=>{throw e});let r=await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(x=>navigator.serviceWorker.addEventListener('controllerchange',x,{once:true}));let c=await caches.open('sg:'+r.scope+':11');for(let f of ['','index.html','app.js','hero.jpg','letter.jpg','talk.jpg','book.jpg','album.jpg','sun-tall.jpg','sun-wide.jpg','bg-talk.jpg','bg-book.jpg','bg-album.jpg','bg-letter.jpg','icon.png','icon-192.png','manifest.json'])if(!await c.match(r.scope+f))throw Error();setOff('已存好 · 断网也能用');if(!isApp&&!localStorage.getItem('sg.tip'))setTimeout(installTip,900)}catch(e){setOff('联网后会自动存好')}}
 const I={talk:'M8 6A4 4 0 0 1 16 6V11A4 4 0 0 1 8 11ZM5 10V11A7 7 0 0 0 19 11V10M12 18V22M9 22H15',home:'M3 11L12 3L21 11V21H15V14H9V21H3Z',mic:'M8 6A4 4 0 0 1 16 6V11A4 4 0 0 1 8 11ZM5 10V11A7 7 0 0 0 19 11V10M12 18V22M9 22H15',book:'M12 6Q8 3 2 5V20Q8 18 12 21Q16 18 22 20V5Q16 3 12 6V21',img:'M3 4H21V20H3ZM3 17L9 11L14 16L17 13L21 17M16 8h.5v.5H16Z',pen:'M4 16L16 4L20 8L8 20L3 21ZM13 7L17 11',album:'M3 4H21V20H3ZM3 17L9 11L14 16L17 13L21 17M16 8h.5v.5H16Z',hear:'M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q25 12 19 19'};
 function ic(n){return `<svg viewBox="0 0 24 24" fill='none' stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${I[n]}"/></svg>`}
 function b(t,fn,cls=''){return `<button class="${cls}" onclick="${fn}">${t}</button>`}
@@ -47,7 +58,7 @@ function home(){
   ${S.list.slice(0,3).map(r=>card(r)).join('')}
   ${b('翻开我的书','book()','wide')}
  </section>
- <p class=caption>故事只留在这台手机上。记得在回忆录里备份一份。</p>`,0)}
+ <p class=caption>故事只留在这台手机上。记得在回忆录里备份一份。</p>${isApp?'':b('放到手机桌面，点图标就能打开','installTip()','ghost sm')}`,0)}
 function card(r){return b((r.pic?`<img src="${r.pic}" alt="">`:`<span class=ph>${r.kind==='letter'?'家书':'忆'}</span>`)+`<span class=ct><b>${esc(r.t)}</b><small>${esc(r.kind==='letter'?'写给'+esc(r.to||'家人'):r.era||esc(r.date))}${r.fav?' · 珍藏着':''}</small></span><em>›</em>`,"read('"+r.id+"')",'rec')}
 function talk(focus){
  let d=S.draft;if(!d||d.kind==='letter'){S.draft=newDraft();d=S.draft}
